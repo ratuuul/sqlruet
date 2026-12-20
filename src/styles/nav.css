@@ -1,0 +1,451 @@
+/* ==========================================================================
+   Liquid glass spotlight navigation
+   A smoked-glass rail with a committed-destination marker and a light that
+   follows the pointer. Adapted from the reference component; all colour comes
+   from the site tokens so light and dark both read.
+   ========================================================================== */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 80;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+  padding: max(14px, env(safe-area-inset-top)) clamp(14px, 3.2vw, 40px) 0;
+  pointer-events: none;
+}
+
+/* Inner pages get a soft fade so article text does not ghost through the gaps
+   between the glass islands while scrolling. The home hero stays untouched. */
+body.is-inner::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: clamp(96px, 13vh, 132px);
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    color-mix(in srgb, var(--bg) 88%, transparent) 52%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.site-header > * {
+  pointer-events: auto;
+}
+
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 5px 14px 5px 6px;
+  border: 1px solid color-mix(in srgb, var(--nav-ink) 13%, transparent);
+  border-radius: 16px;
+  background: var(--nav-tint);
+  color: var(--nav-ink);
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 24%, transparent),
+    0 12px 28px -22px rgba(0, 0, 0, 0.7);
+}
+
+.brand:hover {
+  color: var(--nav-ink);
+  background: color-mix(in srgb, var(--nav-tint) 82%, var(--nav-ink) 6%);
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background:
+    radial-gradient(120% 120% at 20% 0%, color-mix(in srgb, #fff 32%, transparent), transparent 48%),
+    linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 62%, #7b3cff));
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 14px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.brand-mark svg {
+  width: 21px;
+  height: 21px;
+}
+
+.brand-text {
+  display: grid;
+  line-height: 1;
+}
+
+.brand-text strong {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.brand-text small {
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--nav-ink) 54%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.header-tools {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.theme-icon--sun {
+  display: none;
+}
+
+html[data-theme='dark'] .theme-icon--moon {
+  display: none;
+}
+
+html[data-theme='dark'] .theme-icon--sun {
+  display: block;
+}
+
+/* ---- rail --------------------------------------------------------------- */
+
+.lgs {
+  --lgs-x: 50%;
+  --lgs-y: 26px;
+  --lgs-power: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  color: var(--nav-ink);
+  font: inherit;
+}
+
+.lgs-rail {
+  position: relative;
+  max-inline-size: 100%;
+  border-radius: 19px;
+}
+
+.lgs-surface,
+.lgs-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.lgs-surface {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, #fff 12%, transparent), transparent 58%),
+    var(--nav-tint);
+  -webkit-backdrop-filter: blur(16px) saturate(1.55) brightness(1.04);
+  backdrop-filter: blur(16px) saturate(1.55) brightness(1.04);
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, #fff 26%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, #fff 10%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--nav-ink) 8%, transparent),
+    inset 0 10px 14px -10px color-mix(in srgb, #fff 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--nav-shade) 8%, transparent),
+    var(--shadow-nav);
+}
+
+html[data-theme='dark'] .lgs-surface {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, #fff 8%, transparent), transparent 58%),
+    var(--nav-tint);
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, #fff 5%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, #fff 9%, transparent),
+    inset 0 10px 14px -10px color-mix(in srgb, #fff 8%, transparent),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    var(--shadow-nav);
+}
+
+/* The light: clipped inside the bar. */
+.lgs-fx {
+  overflow: hidden;
+}
+
+.lgs-fx > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.lgs-cone {
+  inline-size: 210px;
+  block-size: 100%;
+  translate: calc(var(--lgs-x) - 105px) 0;
+  background: conic-gradient(
+    from 148deg at 50% 0%,
+    transparent 0deg,
+    var(--nav-beam) 21deg 41deg,
+    transparent 62deg
+  );
+  mask-image: linear-gradient(to bottom, black, transparent 118%);
+  opacity: calc(var(--lgs-power) * 0.42);
+}
+
+.lgs-glow {
+  inline-size: 100%;
+  block-size: 100%;
+  background: radial-gradient(
+    62px circle at var(--lgs-x) var(--lgs-y),
+    color-mix(in srgb, var(--nav-beam) 44%, transparent),
+    transparent
+  );
+  opacity: calc(var(--lgs-power) * 0.3);
+}
+
+.lgs-source {
+  inline-size: 38px;
+  block-size: 2px;
+  translate: calc(var(--lgs-x) - 19px) 0;
+  border-radius: 0 0 3px 3px;
+  background: var(--nav-beam);
+  box-shadow: 0 0 16px 3px color-mix(in srgb, var(--nav-beam) 72%, transparent);
+  opacity: min(1, var(--lgs-power) * 1.3);
+}
+
+.lgs-marker {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  inline-size: 0;
+  block-size: 38px;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 140% at 28% 0%, color-mix(in srgb, var(--nav-accent) 22%, transparent), transparent 54%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--nav-accent) 8%, transparent), color-mix(in srgb, var(--nav-accent) 2%, transparent));
+  -webkit-backdrop-filter: blur(2px) saturate(1.8) brightness(1.24);
+  backdrop-filter: blur(2px) saturate(1.8) brightness(1.24);
+  box-shadow: inset 0 1px 1px color-mix(in srgb, #fff 55%, transparent),
+    inset 0 -7px 10px -6px color-mix(in srgb, var(--nav-accent) 34%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--nav-accent) 28%, transparent),
+    0 8px 16px -10px rgba(0, 0, 0, 0.6);
+  transition: translate 0.48s var(--ease-spring), inline-size 0.48s var(--ease-spring);
+  pointer-events: none;
+}
+
+.lgs-marker::after {
+  content: '';
+  position: absolute;
+  inset: 4px 26% auto;
+  block-size: 6px;
+  border-radius: 99px;
+  background: linear-gradient(to bottom, color-mix(in srgb, #fff 52%, transparent), transparent);
+  filter: blur(1px);
+}
+
+.lgs-rail:not([data-ready]) :is(.lgs-marker, .lgs-fx) {
+  visibility: hidden;
+}
+
+.lgs-rail[data-motion='off'] .lgs-marker {
+  transition: none;
+}
+
+.lgs-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lgs-links::-webkit-scrollbar {
+  display: none;
+}
+
+.lgs-link {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  block-size: 38px;
+  min-inline-size: 42px;
+  padding-inline: 13px;
+  border-radius: 13px;
+  color: color-mix(in srgb, var(--nav-ink) calc(64% + var(--lgs-lit, 0) * 36%), transparent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color 0.2s var(--ease-out);
+}
+
+.lgs-link:hover {
+  color: var(--nav-ink);
+}
+
+.lgs-link[aria-current='page'] {
+  color: var(--nav-ink);
+}
+
+.lgs-link:active .lgs-icon {
+  scale: 0.9;
+}
+
+.lgs-link:focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: -2px;
+}
+
+.lgs-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.lgs-icon svg {
+  inline-size: 18px;
+  block-size: 18px;
+  stroke-width: 1.75;
+}
+
+.lgs-divider {
+  flex: none;
+  inline-size: 1px;
+  block-size: 20px;
+  margin-inline: 5px;
+  background: color-mix(in srgb, var(--nav-ink) 18%, transparent);
+}
+
+.lgs-text {
+  position: relative;
+}
+
+@media (max-width: 860px) {
+  .site-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .brand {
+    padding: 5px;
+  }
+
+  .brand-text {
+    display: none;
+  }
+
+  .lgs-text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .lgs-link {
+    padding-inline: 11px;
+  }
+}
+
+@media (max-width: 460px) {
+  .site-header {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand {
+    min-height: 42px;
+  }
+
+  .lgs-links {
+    gap: 0;
+    padding: 4px;
+  }
+
+  .lgs-link {
+    min-inline-size: 38px;
+    block-size: 34px;
+    padding-inline: 9px;
+  }
+
+  .lgs-marker {
+    top: 4px;
+    block-size: 34px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .header-tools {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .lgs-surface,
+  .brand,
+  .icon-btn {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+
+  .lgs-fx {
+    display: none;
+  }
+
+  .lgs-link {
+    color: var(--nav-ink);
+  }
+}
+
+@media (forced-colors: active) {
+  .lgs-surface,
+  .brand,
+  .icon-btn {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .lgs-fx {
+    display: none;
+  }
+
+  .lgs-marker {
+    border: 2px solid Highlight;
+    background: none;
+    box-shadow: none;
+  }
+}

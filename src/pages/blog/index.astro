@@ -1,0 +1,201 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  base,
+  formatDate,
+  getPosts,
+  postUrl,
+  tagCounts,
+} from '../../lib/content';
+
+const posts = await getPosts();
+const [featured, ...rest] = posts;
+const tags = tagCounts(posts);
+---
+
+<BaseLayout
+  title="Field notes — SQLRuet"
+  description="Notes on learning MySQL, reading query plans, and building a calmer place to study SQL."
+>
+  <div class="page">
+    <div class="shell">
+      <header class="masthead">
+        <div class="masthead__main">
+          <p class="eyebrow">Field notes</p>
+          <h1>Notes from<br />the query.</h1>
+          <p class="masthead__lede">
+            Shorter pieces on studying SQL, reading plans, and the odd design
+            decision behind this site. Written in the open, edited for clarity.
+          </p>
+        </div>
+        <aside class="masthead__meta" aria-label="Field notes facts">
+          <div class="stat">
+            <span class="stat__value">{String(posts.length).padStart(2, '0')}</span>
+            <span class="stat__label">Entries</span>
+          </div>
+          <div class="stat">
+            <span class="stat__value">Open</span>
+            <span class="stat__label">No paywall</span>
+          </div>
+          <div class="stat">
+            <span class="stat__value">RSS</span>
+            <span class="stat__label"><a href={`${base}rss.xml`}>Subscribe</a></span>
+          </div>
+        </aside>
+      </header>
+
+      <div class="index-layout">
+        <aside class="index-rail" aria-label="Field note filters">
+          <div class="rail-block">
+            <p class="rail-block__title">Find a note</p>
+            <button class="rail-search" type="button" data-search-open>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5"></circle>
+                <path d="m16 16 4 4"></path>
+              </svg>
+              <span>Search the hub</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+          </div>
+
+          <div class="rail-block">
+            <p class="rail-block__title">Topics <span>{tags.length}</span></p>
+            <div class="tag-cloud">
+              <button type="button" data-filter="all" aria-pressed="true">All</button>
+              {tags.map(([tag, count]) => (
+                <button type="button" data-filter={tag} aria-pressed="false">
+                  {tag} <span aria-hidden="true">{count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="rail-note">
+            <strong>A reading room, not a feed</strong>
+            <p>
+              No infinite scroll, no algorithm, no newsletter gate. These are
+              examples written to show the site's voice and layout.
+            </p>
+          </div>
+
+          <div class="rail-block">
+            <p class="rail-block__title">Elsewhere</p>
+            <div class="footer-col">
+              <a href={`${base}lessons/`}>Lessons</a>
+              <a href={`${base}about/`}>About the project</a>
+              <a href={`${base}rss.xml`}>RSS feed</a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="index-feed">
+          {featured && (
+            <a class="post-feature" href={postUrl(featured)} data-reveal>
+              <div class="post-feature__media">
+                {featured.data.cover ? (
+                  <Image
+                    src={featured.data.cover}
+                    alt={featured.data.coverAlt ?? ''}
+                    widths={[480, 720, 1080]}
+                    sizes="(max-width: 820px) 100vw, 640px"
+                    format="webp"
+                    quality={82}
+                  />
+                ) : (
+                  <div class="post-card__placeholder" aria-hidden="true"></div>
+                )}
+              </div>
+              <div class="post-feature__body">
+                <div class="post-meta">
+                  <span>Latest</span>
+                  <span class="dot-sep" aria-hidden="true"></span>
+                  <span>{formatDate(featured.data.publishedAt)}</span>
+                  <span class="dot-sep" aria-hidden="true"></span>
+                  <span>{featured.data.tags[0] ?? 'note'}</span>
+                </div>
+                <h2>{featured.data.title}</h2>
+                <p>{featured.data.description}</p>
+                <span class="read-more">
+                  Read the note
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </span>
+              </div>
+            </a>
+          )}
+
+          <div class="section-head">
+            <h2>More field notes</h2>
+            <span><span data-post-count>{rest.length}</span> entries</span>
+          </div>
+
+          <div class="post-list">
+            {rest.map((post) => (
+              <a
+                class="post-card"
+                href={postUrl(post)}
+                data-tags={post.data.tags.join(' ')}
+                data-reveal
+              >
+                <div class="post-card__media">
+                  {post.data.cover ? (
+                    <Image
+                      src={post.data.cover}
+                      alt={post.data.coverAlt ?? ''}
+                      widths={[240, 360, 480]}
+                      sizes="190px"
+                      format="webp"
+                      quality={80}
+                    />
+                  ) : (
+                    <div class="post-card__placeholder" aria-hidden="true"></div>
+                  )}
+                </div>
+                <div class="post-card__body">
+                  <div class="post-meta">
+                    <span>{formatDate(post.data.publishedAt)}</span>
+                    <span class="dot-sep" aria-hidden="true"></span>
+                    <span>{post.data.tags.slice(0, 2).join(' / ')}</span>
+                    {post.data.sample && (
+                      <>
+                        <span class="dot-sep" aria-hidden="true"></span>
+                        <span>Example</span>
+                      </>
+                    )}
+                  </div>
+                  <h3>{post.data.title}</h3>
+                  <p>{post.data.description}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('.post-card');
+  const count = document.querySelector<HTMLElement>('[data-post-count]');
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const tag = button.dataset.filter ?? 'all';
+      buttons.forEach((item) =>
+        item.setAttribute('aria-pressed', String(item === button)),
+      );
+      let visible = 0;
+      cards.forEach((card) => {
+        const tags = (card.dataset.tags ?? '').split(' ');
+        const show = tag === 'all' || tags.includes(tag);
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (count) count.textContent = String(visible);
+    });
+  });
+</script>

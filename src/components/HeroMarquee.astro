@@ -1,0 +1,155 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import codeScreen from '../assets/hero/code-screen.jpg';
+import laptopCode from '../assets/hero/laptop-code.jpg';
+import terminalGreen from '../assets/hero/terminal-green.jpg';
+import programmer from '../assets/hero/programmer.jpg';
+import binaryMatrix from '../assets/hero/binary-matrix.jpg';
+import serverRacks from '../assets/hero/server-racks.jpg';
+import dataCenter from '../assets/hero/data-center.jpg';
+import circuitBoard from '../assets/hero/circuit-board.jpg';
+import analyticsDashboard from '../assets/hero/analytics-dashboard.jpg';
+import codeCloseup from '../assets/hero/code-closeup.jpg';
+import deskSetup from '../assets/hero/desk-setup.jpg';
+import laptopDark from '../assets/hero/laptop-dark.jpg';
+import cyberLock from '../assets/hero/cyber-lock.jpg';
+import codeAbstract from '../assets/hero/code-abstract.jpg';
+import officeCode from '../assets/hero/office-code.jpg';
+
+type Source = { image: ImageMetadata; alt: string };
+
+const rows: Source[][] = [
+  [
+    { image: codeScreen, alt: 'A dark editor filled with syntax-highlighted code' },
+    { image: laptopCode, alt: 'A laptop on a desk showing a code editor' },
+    { image: terminalGreen, alt: 'Green terminal output glowing on a monitor' },
+    { image: programmer, alt: 'A programmer working through code at night' },
+    { image: binaryMatrix, alt: 'Falling columns of binary digits' },
+  ],
+  [
+    { image: serverRacks, alt: 'Rows of illuminated server racks in a data centre' },
+    { image: dataCenter, alt: 'Cool blue light inside a server room corridor' },
+    { image: circuitBoard, alt: 'A dense circuit board with copper traces' },
+    { image: analyticsDashboard, alt: 'Charts and metrics on a dark analytics dashboard' },
+    { image: codeCloseup, alt: 'A macro photograph of source code on a screen' },
+  ],
+  [
+    { image: deskSetup, alt: 'A developer desk with a laptop, monitor and keyboard' },
+    { image: laptopDark, alt: 'A laptop glowing in a dim room' },
+    { image: cyberLock, alt: 'A digital padlock surrounded by network light' },
+    { image: codeAbstract, alt: 'Abstract blurred lines of code' },
+    { image: officeCode, alt: 'A team working on software in a bright office' },
+  ],
+];
+
+const optimized = await Promise.all(
+  rows.map(async (row) =>
+    Promise.all(
+      row.map(async (picture) => ({
+        src: (
+          await getImage({
+            src: picture.image,
+            width: 1600,
+            format: 'webp',
+            quality: 84,
+          })
+        ).src,
+        alt: picture.alt,
+      })),
+    ),
+  ),
+);
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const config = {
+  rows: optimized,
+  speed: 34,
+  cardWidth: 360,
+  cardHeight: 270,
+  phoneCardWidth: 170,
+  phoneCardHeight: 236,
+  cardGap: 28,
+  rowGap: 28,
+  radius: 22,
+  sharp: 52,
+  curve: 90,
+  depth: 70,
+  blur: 18,
+  stretch: 140,
+  smear: 55,
+  rainbow: 75,
+  wobble: 20,
+  sideFade: 4,
+  edgeFade: 6,
+};
+
+const alts = [...new Set(optimized.flat().map((picture) => picture.alt))];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div
+    class="hero-marquee"
+    data-marquee
+    role="region"
+    aria-roledescription="image marquee"
+    aria-label="SQL and developer imagery"
+    aria-describedby="hero-marquee-hint"
+    aria-keyshortcuts="ArrowLeft ArrowRight"
+    tabindex="0"
+  >
+    <canvas class="hero-canvas" data-marquee-canvas aria-hidden="true"></canvas>
+    <div class="marquee-flat" data-marquee-flat aria-hidden="true"></div>
+
+    <div class="hero-backdrop hero-backdrop--blur" aria-hidden="true"></div>
+    <div class="hero-backdrop hero-backdrop--tint" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <p class="hero-kicker">
+        <span class="hero-kicker__dot" aria-hidden="true"></span>
+        ETE · RUET · MySQL 8
+      </p>
+      <h1 class="hero-title" id="hero-title">SQL, without the fog.</h1>
+      <p class="hero-sub">
+        A shader-lit MySQL learning hub for RUET ETE. Short lessons, real
+        queries, and practice you can actually finish.
+      </p>
+      <a class="hero-cta" href={`${base}lessons/`}>
+        <span>Enter the lessons</span>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path
+            d="M4 10h11M10.5 5.5 15 10l-4.5 4.5"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </a>
+      <p class="hero-meta">
+        Student-maintained <span aria-hidden="true">·</span> no account needed
+        <span aria-hidden="true">·</span> drag any row
+      </p>
+    </div>
+
+    <p class="sr-only" id="hero-marquee-hint">
+      Use the Left and Right arrow keys to push the rows of images. With a
+      mouse or touch, drag a row sideways to move it.
+    </p>
+    <ul class="sr-only" aria-label="Images in the marquee">
+      {alts.map((alt) => <li>{alt}</li>)}
+    </ul>
+
+    <script
+      type="application/json"
+      data-marquee-config
+      set:html={JSON.stringify(config)}
+    />
+  </div>
+</section>
+
+<script>
+  import '../scripts/hero-marquee';
+</script>

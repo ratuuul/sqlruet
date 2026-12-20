@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { base, getLessons } from '../lib/content';
+
+const lessons = await getLessons();
+const picks = lessons.slice(0, 3);
+---
+
+<BaseLayout
+  title="Page not found — SQLRuet"
+  description="That page is not in the database. Try the lessons index or search instead."
+  noindex
+>
+  <section class="not-found" data-pagefind-ignore>
+    <div>
+      <p class="not-found__code">ERROR 1146 · TABLE NOT FOUND</p>
+      <h1>SELECT *<br />returned nothing.</h1>
+      <p>
+        The page you asked for is not in this schema. It may have moved, or the
+        URL may have a typo. The lessons are still where you left them.
+      </p>
+      <div class="not-found__actions">
+        <a class="button" href={`${base}lessons/`}>Browse the lessons</a>
+        <button class="button button--ghost" type="button" data-search-open>
+          Search the site
+        </button>
+      </div>
+      {picks.length > 0 && (
+        <nav class="not-found__list" aria-label="Suggested lessons">
+          {picks.map((lesson) => (
+            <a href={`${base}lessons/${lesson.id.replace(/\.md$/, '')}/`}>
+              {lesson.data.title}
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  </section>
+</BaseLayout>

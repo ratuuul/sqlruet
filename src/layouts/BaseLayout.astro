@@ -1,0 +1,121 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/nav.css';
+import '../styles/home.css';
+import '../styles/editorial.css';
+import '../styles/code.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  bare?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title = 'SQLRuet — SQL, without the fog',
+  description = 'A shader-lit MySQL learning hub for RUET ETE students. Short lessons, real queries, worked examples and practice.',
+  image,
+  type = 'website',
+  bare = false,
+  noindex = false,
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image ?? `${base}og.png`, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <meta name="theme-color" content="#f6f5f1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="SQLRuet" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        var stored = null;
+        try {
+          stored = localStorage.getItem('sqlruet-theme');
+        } catch (error) {}
+        var system = window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+        root.dataset.theme =
+          stored === 'dark' || stored === 'light' ? stored : system;
+      })();
+    </script>
+  </head>
+  <body class={bare ? 'is-home' : 'is-inner'}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && <Footer />}
+
+    <dialog class="search" id="site-search" aria-label="Search SQLRuet" data-pagefind-ignore>
+      <div class="search-panel">
+        <div class="search-panel__bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+          <input
+            type="search"
+            placeholder="Search lessons and field notes…"
+            aria-label="Search query"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-input
+          />
+          <button class="search-panel__close" type="button" data-search-close aria-label="Close search">
+            ESC
+          </button>
+        </div>
+        <div class="search-body">
+          <p class="search-status" data-search-status role="status">
+            Type to search lessons and field notes.
+          </p>
+          <div data-search-results></div>
+        </div>
+        <div class="search-foot">
+          <span><kbd>↑</kbd> <kbd>↓</kbd> to move · <kbd>Enter</kbd> to open</span>
+          <span>Pagefind · static index</span>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import {
+  base,
+  difficultyLabel,
+  getLessons,
+  lessonUrl,
+  relatedLessons,
+  seriesNeighbours,
+  slugOf,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  const lessons = await getLessons();
+  return lessons.map((entry) => ({
+    params: { slug: slugOf(entry) },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const lessons = await getLessons();
+const { Content, headings } = await render(entry);
+const { previous, next } = seriesNeighbours(lessons, entry);
+
+const seriesLabel = entry.data.series
+  ? entry.data.series.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
+  : 'Standalone';
+
+const related = relatedLessons(lessons, entry, 3).map((lesson) => ({
+  title: lesson.data.title,
+  href: lessonUrl(lesson),
+  label: 'Lesson',
+}));
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  kicker={
+    entry.data.order
+      ? `${seriesLabel} · Lesson ${String(entry.data.order).padStart(2, '0')}`
+      : seriesLabel
+  }
+  badge={difficultyLabel(entry.data.difficulty)}
+  sample={entry.data.sample}
+  publishedAt={entry.data.publishedAt}
+  updatedAt={entry.data.updatedAt}
+  readTime={entry.data.estimatedMinutes}
+  headings={headings}
+  related={related}
+  previous={previous ? { title: previous.data.title, href: lessonUrl(previous) } : undefined}
+  next={next ? { title: next.data.title, href: lessonUrl(next) } : undefined}
+  backHref={`${base}lessons/`}
+  backLabel="All lessons"
+>
+  <Content />
+</ArticleLayout>

@@ -1,0 +1,268 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import { base, formatDate, isoDate } from '../lib/content';
+
+type Heading = { depth: number; slug: string; text: string };
+type Related = { title: string; href: string; label: string };
+type Pager = { title: string; href: string } | undefined;
+
+interface Props {
+  title: string;
+  description: string;
+  kicker: string;
+  badge?: string;
+  sample?: boolean;
+  publishedAt: Date;
+  updatedAt?: Date;
+  readTime?: number;
+  headings: Heading[];
+  related: Related[];
+  previous?: Pager;
+  next?: Pager;
+  backHref: string;
+  backLabel: string;
+  cover?: ImageMetadata;
+  coverAlt?: string;
+  image?: string;
+}
+
+const {
+  title,
+  description,
+  kicker,
+  badge,
+  sample = false,
+  publishedAt,
+  updatedAt,
+  readTime,
+  headings,
+  related,
+  previous,
+  next,
+  backHref,
+  backLabel,
+  cover,
+  coverAlt = '',
+  image,
+} = Astro.props;
+
+const toc = headings.filter(
+  (heading) => heading.depth === 2 || heading.depth === 3,
+);
+const date = updatedAt ?? publishedAt;
+const year = publishedAt.getFullYear();
+---
+
+<BaseLayout
+  title={`${title} — SQLRuet`}
+  description={description}
+  type="article"
+  image={image}
+>
+  <div class="progress" data-progress aria-hidden="true"></div>
+
+  <div class="article-page">
+    <div class="shell">
+      <div class="article-shell">
+        <article data-pagefind-body>
+          <header class="article-head">
+            <div class="article-head__kicker">
+              <p class="eyebrow">{kicker}</p>
+              {badge && <span class="chip chip--accent">{badge}</span>}
+              {sample && <span class="chip">Example content</span>}
+            </div>
+
+            <h1>{title}</h1>
+            <p class="article-head__lede">{description}</p>
+
+            <div class="article-meta">
+              <span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7.4" />
+                  <path d="M10 6v4.3l2.7 1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                {readTime ? `${readTime} min read` : 'Short read'}
+              </span>
+              <span>
+                <time datetime={isoDate(publishedAt)}>{formatDate(publishedAt)}</time>
+                {updatedAt && ` · updated ${formatDate(updatedAt)}`}
+              </span>
+              <span>MySQL 8.0</span>
+            </div>
+
+            <div class="article-actions">
+              <button class="button button--ghost" type="button" data-copy-link aria-label="Copy a link to this page">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8.2 11.8a3.4 3.4 0 0 0 4.8 0l2.4-2.4a3.4 3.4 0 0 0-4.8-4.8l-1 1" />
+                  <path d="M11.8 8.2a3.4 3.4 0 0 0-4.8 0l-2.4 2.4a3.4 3.4 0 0 0 4.8 4.8l1-1" />
+                </svg>
+                <span data-copy-label>Copy link</span>
+              </button>
+              <a class="button button--ghost" href={backHref}>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 10H5M9.5 5.5 5 10l4.5 4.5" />
+                </svg>
+                {backLabel}
+              </a>
+            </div>
+          </header>
+
+          {sample && (
+            <p class="sample-banner">
+              <strong>English sample.</strong>
+              This {kicker.toLowerCase().includes('note') ? 'field note' : 'lesson'} is
+              demonstration content written for the launch of the site. Replace it
+              with your own material before treating it as course notes.
+            </p>
+          )}
+
+          {cover && (
+            <figure class="article-cover">
+              <Image
+                src={cover}
+                alt={coverAlt}
+                widths={[720, 1080, 1440]}
+                sizes="(max-width: 1080px) 100vw, 736px"
+                format="webp"
+                quality={84}
+              />
+            </figure>
+          )}
+
+          <div class="prose">
+            <slot />
+          </div>
+
+          <footer class="article-foot">
+            <div class="feedback" data-pagefind-ignore>
+              <div class="feedback__copy">
+                <strong>Was this useful?</strong>
+                <p>
+                  This is a student project. Corrections, clearer examples and
+                  better explanations are always welcome.
+                </p>
+              </div>
+              <div class="feedback__actions">
+                <a class="button button--ghost" href={`${base}about/#contribute`}>
+                  Suggest a fix
+                </a>
+              </div>
+            </div>
+
+            {(previous || next) && (
+              <nav class="pager" aria-label="More reading" data-pagefind-ignore>
+                {previous ? (
+                  <a href={previous.href}>
+                    <span>Previous</span>
+                    <strong>{previous.title}</strong>
+                  </a>
+                ) : (
+                  <span aria-hidden="true"></span>
+                )}
+                {next ? (
+                  <a href={next.href}>
+                    <span>Next</span>
+                    <strong>{next.title}</strong>
+                  </a>
+                ) : (
+                  <span aria-hidden="true"></span>
+                )}
+              </nav>
+            )}
+          </footer>
+        </article>
+
+        <aside class="article-rail" aria-label="On this page" data-pagefind-ignore>
+          {toc.length > 1 && (
+            <nav class="toc" aria-label="Table of contents">
+              <p class="toc__title">On this page</p>
+              {toc.map((heading) => (
+                <a
+                  href={`#${heading.slug}`}
+                  class={heading.depth === 3 ? 'toc--h3' : undefined}
+                >
+                  {heading.text}
+                </a>
+              ))}
+            </nav>
+          )}
+
+          <div class="rail-card">
+            <p class="rail-card__title">Reading copy</p>
+            <p>
+              MySQL 8.0 syntax. Examples use a fictional course-registration
+              schema. No account and no tracking.
+            </p>
+            <button class="button button--ghost" type="button" data-copy-link>
+              <span data-copy-label>Copy this page link</span>
+            </button>
+          </div>
+
+          {related.length > 0 && (
+            <nav class="rail-card" aria-label="Related reading">
+              <p class="rail-card__title">Keep reading</p>
+              <ul class="rail-list">
+                {related.map((item) => (
+                  <li>
+                    <a href={item.href}>
+                      <span>{item.label}</span>
+                      {item.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <p class="rail-footnote">
+            Published {year} · <a href={`${base}lessons/`}>All lessons</a>
+          </p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // Highlight the section currently being read.
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.toc a'),
+  );
+  const targets = links
+    .map((link) => {
+      const id = decodeURIComponent(link.hash.slice(1));
+      return { link, target: document.getElementById(id) };
+    })
+    .filter((item): item is { link: HTMLAnchorElement; target: HTMLElement } =>
+      Boolean(item.target),
+    );
+
+  if (targets.length) {
+    let ticking = false;
+    const sync = () => {
+      ticking = false;
+      const offset = 140;
+      let active = targets[0];
+      for (const item of targets) {
+        if (item.target.getBoundingClientRect().top <= offset) active = item;
+      }
+      for (const item of targets) {
+        if (item === active) item.link.setAttribute('aria-current', 'true');
+        else item.link.removeAttribute('aria-current');
+      }
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(sync);
+        }
+      },
+      { passive: true },
+    );
+    sync();
+  }
+</script>

@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { base, getLessons, getPosts } from '../lib/content';
+
+const lessons = await getLessons();
+const posts = await getPosts();
+const lessonHours = Math.max(
+  1,
+  Math.round(
+    lessons.reduce((total, lesson) => total + lesson.data.estimatedMinutes, 0) / 60,
+  ),
+);
+---
+
+<BaseLayout
+  title="About — SQLRuet"
+  description="What SQLRuet is, who it is for, how the lessons are written, and the standards the examples are held to."
+>
+  <div class="page">
+    <div class="shell">
+      <section class="about-intro">
+        <div>
+          <p class="eyebrow">About the project</p>
+          <h1>A quieter place to learn SQL.</h1>
+        </div>
+        <div class="about-intro__body">
+          <p>
+            SQLRuet is a small, student-maintained learning hub for the
+            Department of Electronics and Telecommunication Engineering at RUET.
+            It exists because the gap between “I read the slide” and “I can write
+            the query” is usually filled by nothing.
+          </p>
+          <p>
+            There is no account, no paywall, no streak, and no dashboard. Just
+            short lessons, worked examples, and the reasoning behind each line.
+          </p>
+        </div>
+      </section>
+
+      <div class="about-grid">
+        <article class="about-card">
+          <h2>What is here</h2>
+          <p>
+            {lessons.length} lessons covering the query foundations of the ETE
+            database course, plus {posts.length} field notes on studying and
+            reading MySQL.
+          </p>
+          <ul>
+            <li>About {lessonHours} hour{lessonHours === 1 ? '' : 's'} of reading in total</li>
+            <li>MySQL 8.0 dialect, with version notes where it matters</li>
+            <li>One fictional course-registration schema throughout</li>
+          </ul>
+        </article>
+
+        <article class="about-card">
+          <h2>How lessons are written</h2>
+          <p>
+            Every lesson follows the same shape: the idea, a worked example with
+            expected output, the mistakes people actually make, practice with
+            hidden solutions, and a short recap.
+          </p>
+          <ul>
+            <li>Queries are runnable, not pseudocode</li>
+            <li>Expected results are shown, not implied</li>
+            <li>Example data is fictional and safe to share</li>
+          </ul>
+        </article>
+
+        <article class="about-card">
+          <h2>What is not here</h2>
+          <p>
+            No scraped lecture notes, no real student records, no invented
+            statistics, and no claim to be an official RUET or ETE publication.
+          </p>
+          <ul>
+            <li>No accounts or analytics</li>
+            <li>No advertisements or sponsored lessons</li>
+            <li>No Bangla content yet — the type is ready for it</li>
+          </ul>
+        </article>
+      </div>
+
+      <section class="about-section" aria-labelledby="content-policy">
+        <div class="about-section__head">
+          <p class="eyebrow">Content policy</p>
+          <h2 id="content-policy">Samples are labelled, always.</h2>
+        </div>
+        <div class="about-section__body">
+          <p>
+            The first lessons and field notes are <strong>English sample
+            content</strong>, written to prove the site's structure, typography
+            and code presentation. Each one carries an “Example content” badge at
+            the top, and the card grids mark them with an <code>EXAMPLE</code>
+            tag. Nothing on this site pretends to be an official syllabus
+            document.
+          </p>
+          <p>
+            When real course material replaces a sample, the badge disappears and
+            the lesson is dated. Updates are recorded in the front matter, not
+            silently rewritten.
+          </p>
+        </div>
+      </section>
+
+      <section class="about-section" aria-labelledby="colophon">
+        <div class="about-section__head">
+          <p class="eyebrow">Colophon</p>
+          <h2 id="colophon">Built to be read.</h2>
+        </div>
+        <div class="about-section__body">
+          <p>
+            The site is a static build with Astro and Markdown. The home page is
+            a single WebGL fragment shader that warps a texture atlas of SQL and
+            developer photography into three edge-blurred marquee rows. It falls
+            back to a masked CSS marquee when WebGL is unavailable, and it stops
+            drawing when it leaves the viewport.
+          </p>
+          <p>
+            Text is set in Space Grotesk and Inter, code in JetBrains Mono. Bangla
+            glyphs automatically switch to Bornomala through a Bengali
+            <code>unicode-range</code> — so Bangla can be added later without
+            changing a single component. Search is a static Pagefind index built
+            after every production build.
+          </p>
+          <p>
+            The interface is designed to work in light and dark mode, with
+            reduced motion, reduced transparency, and forced colours. If any of
+            those modes is broken for you, that is a bug worth reporting.
+          </p>
+        </div>
+      </section>
+
+      <section class="about-section" id="contribute" aria-labelledby="contribute-title">
+        <div class="about-section__head">
+          <p class="eyebrow">Contribute</p>
+          <h2 id="contribute-title">Found a better explanation?</h2>
+        </div>
+        <div class="about-section__body">
+          <p>
+            Corrections are welcome: a wrong result table, an ambiguous example,
+            a MySQL behaviour that changed between versions, or a sentence that
+            could simply be clearer. Bring the query and the reasoning, not just
+            the verdict.
+          </p>
+          <div class="about-actions">
+            <a class="button" href={`${base}lessons/`}>Start with the lessons</a>
+            <a class="button button--ghost" href={`${base}blog/`}>Read the field notes</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,102 @@
+/* Expressive Code refinements. Theme colours live in ec-themes.mjs; this file
+   handles the frame, the language tab and the copy control. */
+
+.expressive-code {
+  margin: 1.7em 0;
+}
+
+.expressive-code .frame {
+  border-radius: var(--radius-md);
+  box-shadow: none;
+
+  /* The copy button is drawn in layers by Expressive Code. These variables are
+     the supported hooks, so the control matches the frame instead of the
+     editor chrome baked into the syntax theme. */
+  --ec-frm-inlBtnBg: var(--surface-2);
+  --ec-frm-inlBtnBgIdleOpa: 0.75;
+  --ec-frm-inlBtnBgHoverOrFocusOpa: 1;
+  --ec-frm-inlBtnBrd: var(--code-border);
+  --ec-frm-inlBtnBrdOpa: 1;
+  --ec-frm-inlBtnFg: var(--text-muted);
+  --ec-frm-edTabBarBg: color-mix(
+    in srgb,
+    var(--code-bg) 82%,
+    var(--surface-3)
+  );
+  --ec-frm-edTabBarBrdCol: var(--code-border);
+  --ec-frm-edTabBarBrdBtmCol: var(--code-border);
+}
+
+.expressive-code .frame pre {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+.expressive-code figure.frame.has-title:not(.is-terminal) figcaption.header {
+  min-height: 2.25rem;
+  padding-inline: 1.25rem;
+  border-radius: var(--header-border-radius) var(--header-border-radius) 0 0;
+}
+
+.expressive-code figure.frame.has-title figcaption.header span.title {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  background: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+
+.expressive-code .frame.has-title pre {
+  border-top: 0;
+}
+
+.expressive-code .frame.has-title .copy {
+  inset-block-start: 0.28rem;
+  inset-inline-end: 0.5rem;
+}
+
+.expressive-code .copy {
+  opacity: 0;
+  transition: opacity 0.18s var(--ease-out);
+}
+
+.expressive-code .frame:hover .copy,
+.expressive-code .copy:focus-within {
+  opacity: 1;
+}
+
+.expressive-code .frame .copy button {
+  border-radius: 7px;
+}
+
+.expressive-code .copy .feedback {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+}
+
+@media (hover: none) {
+  .expressive-code .copy {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .expressive-code {
+    margin-inline: -4px;
+  }
+
+  .expressive-code .frame {
+    border-radius: var(--radius-sm);
+  }
+
+  .expressive-code figure.frame.has-title:not(.is-terminal) figcaption.header {
+    padding-inline: 1rem;
+  }
+}

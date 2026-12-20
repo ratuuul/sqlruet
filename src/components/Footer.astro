@@ -1,0 +1,44 @@
+---
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="shell">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <ellipse cx="12" cy="6" rx="6.2" ry="2.6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M5.8 6v6c0 1.44 2.78 2.6 6.2 2.6s6.2-1.16 6.2-2.6V6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M5.8 12v6c0 1.44 2.78 2.6 6.2 2.6s6.2-1.16 6.2-2.6v-6" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </span>
+        <span>
+          <strong>SQLRuet</strong>
+          <span>SQL, without the fog.</span>
+        </span>
+      </div>
+
+      <nav class="footer-col" aria-label="Learn">
+        <span class="mono-label">Learn</span>
+        <a href={`${base}lessons/`}>Lessons</a>
+        <a href={`${base}blog/`}>Field notes</a>
+        <a href={`${base}about/`}>About</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Elsewhere">
+        <span class="mono-label">Elsewhere</span>
+        <a href={`${base}rss.xml`}>RSS feed</a>
+        <button class="footer-search" type="button" data-search-open>Search</button>
+      </nav>
+
+      <div class="footer-note">
+        <span>© {year} SQLRuet · Student-maintained, not an official RUET or ETE publication.</span>
+        <span>Built with Astro, WebGL and Bornomala.</span>
+      </div>
+    </div>
+  </div>
+</footer>

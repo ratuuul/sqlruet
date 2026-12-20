@@ -1,0 +1,387 @@
+/* ==========================================================================
+   Hero: one WebGL marquee, one clear action.
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  background: var(--hero-bg);
+  isolation: isolate;
+}
+
+.hero-marquee {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-marquee[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.hero-marquee:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.marquee-flat {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.hero-marquee[data-engine='flat'] .marquee-flat {
+  opacity: 1;
+  -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 4%,
+      #000 96%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 6%,
+      #000 94%,
+      transparent 100%
+    );
+  mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 4%,
+      #000 96%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 6%,
+      #000 94%,
+      transparent 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.hero-marquee[data-engine='flat'] .hero-canvas {
+  display: none;
+}
+
+.marquee-flat__row {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  will-change: transform;
+}
+
+.marquee-flat__row img {
+  flex: none;
+  object-fit: cover;
+}
+
+/* Soft panel behind the type, exactly as the marquee reference: a rectangle
+   whose edges dissolve into the picture field. */
+.hero-backdrop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(320px, 58%, 980px);
+  height: clamp(380px, 69%, 760px);
+  translate: -50% -50%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 22%,
+      #000 78%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 17%,
+      #000 83%,
+      transparent 100%
+    );
+  mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 22%,
+      #000 78%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 17%,
+      #000 83%,
+      transparent 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.hero-backdrop--blur {
+  z-index: 2;
+  -webkit-backdrop-filter: blur(14px) saturate(0.92);
+  backdrop-filter: blur(14px) saturate(0.92);
+}
+
+.hero-backdrop--tint {
+  z-index: 3;
+  background: rgb(var(--hero-panel) / 0.88);
+}
+
+html[data-theme='dark'] .hero-backdrop--tint {
+  background: rgb(var(--hero-panel) / 0.82);
+}
+
+.hero-content {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: clamp(96px, 13vh, 160px) 22px clamp(40px, 8vh, 96px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 22px;
+  color: color-mix(in srgb, var(--hero-sub) 82%, var(--accent));
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.72vw, 0.72rem);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  animation: hero-in 0.9s var(--ease-out) both;
+}
+
+.hero-kicker__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.hero-title {
+  max-width: 14ch;
+  color: var(--hero-headline);
+  font-family: var(--font-display);
+  font-size: clamp(2.7rem, 5.9vw, 5.1rem);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  animation: hero-in 0.9s 0.08s var(--ease-out) both;
+}
+
+.hero-sub {
+  max-width: 47ch;
+  margin-top: 24px;
+  color: var(--hero-sub);
+  font-size: clamp(0.98rem, 1.15vw, 1.1rem);
+  line-height: 1.62;
+  text-wrap: pretty;
+  animation: hero-in 0.9s 0.16s var(--ease-out) both;
+}
+
+.hero-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  margin-top: 30px;
+  padding: 0 12px 0 24px;
+  border-radius: var(--radius-pill);
+  background: var(--hero-button);
+  color: var(--hero-button-text);
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  pointer-events: auto;
+  box-shadow: 0 18px 34px -20px color-mix(in srgb, var(--hero-button) 70%, transparent);
+  transition: translate 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+  animation: hero-in 0.9s 0.24s var(--ease-out) both;
+}
+
+.hero-cta svg {
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hero-button-text) 14%, transparent);
+  transition: translate 0.25s var(--ease-out);
+}
+
+.hero-cta:hover {
+  color: var(--hero-button-text);
+  translate: 0 -2px;
+  box-shadow: 0 24px 44px -20px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.hero-cta:hover svg {
+  translate: 3px 0;
+}
+
+.hero-meta {
+  margin-top: 22px;
+  color: color-mix(in srgb, var(--hero-sub) 82%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  animation: hero-in 0.9s 0.32s var(--ease-out) both;
+}
+
+.hero-meta span {
+  margin-inline: 5px;
+  opacity: 0.6;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    min-height: 560px;
+  }
+
+  .hero-content {
+    padding: 88px 18px 32px;
+  }
+
+  .hero-kicker {
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 12vw, 3.5rem);
+  }
+
+  .hero-sub {
+    margin-top: 18px;
+    font-size: 0.95rem;
+  }
+
+  .hero-cta {
+    min-height: 50px;
+    margin-top: 24px;
+    padding-inline: 20px 10px;
+    font-size: 0.9rem;
+  }
+
+  .hero-meta {
+    font-size: 0.6rem;
+  }
+
+  .hero-backdrop {
+    width: 132%;
+    height: 58%;
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 11%,
+        #000 89%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000 10%,
+        #000 90%,
+        transparent 100%
+      );
+    mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 11%,
+        #000 89%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000 10%,
+        #000 90%,
+        transparent 100%
+      );
+  }
+
+  .hero-backdrop--tint {
+    background: rgb(var(--hero-panel) / 0.9);
+  }
+
+  html[data-theme='dark'] .hero-backdrop--tint {
+    background: rgb(var(--hero-panel) / 0.86);
+  }
+}
+
+@media (max-height: 700px) and (min-width: 641px) {
+  .hero-content {
+    padding-block: 100px 40px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.4rem, 4.6vw, 3.9rem);
+  }
+
+  .hero-sub {
+    margin-top: 16px;
+  }
+
+  .hero-cta {
+    margin-top: 20px;
+  }
+
+  .hero-meta {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hero-backdrop--blur {
+    display: none;
+  }
+
+  .hero-backdrop--tint {
+    background: rgb(var(--hero-panel) / 0.96);
+  }
+}
