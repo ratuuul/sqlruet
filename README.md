@@ -20,20 +20,16 @@ with reviewed material before presenting the site as course notes.
 
 ## Screenshots
 
-Full-page captures of the built static site (`npm run build`), desktop and mobile.
+Desktop views of the built static site (`npm run build`): the shader hero and
+three posts.
 
-| Lesson pages | Home & field notes |
+| Hero | Lesson: SELECT & WHERE |
 | --- | --- |
-| ![Lesson: SELECT & WHERE](screenshots/lesson-select-where-desktop.jpg) | ![Home page](screenshots/home-desktop.jpg) |
-| ![Lessons index](screenshots/lessons-desktop.jpg) | ![Field notes index](screenshots/blog-desktop.jpg) |
+| ![Hero: SQL, without the fog](screenshots/home-hero.jpg) | ![Lesson: SELECT & WHERE](screenshots/lesson-select-where.jpg) |
 
-![Field-note article: "Why the SQL notes open with a shader"](screenshots/blog-shader-hero-desktop.jpg)
-
-| About & 404 | Mobile |
+| Lesson: INNER JOIN vs LEFT JOIN | Field note: "Why the SQL notes open with a shader" |
 | --- | --- |
-| ![About](screenshots/about-desktop.jpg) | ![Home, mobile](screenshots/home-mobile.jpg) |
-
-![404 page](screenshots/not-found-desktop.jpg) ![Lesson, mobile](screenshots/lesson-select-where-mobile.jpg)
+| ![Lesson: INNER JOIN vs LEFT JOIN](screenshots/lesson-inner-left-join.jpg) | ![Field note: shader hero](screenshots/blog-shader-hero.jpg) |
 
 ---
 
