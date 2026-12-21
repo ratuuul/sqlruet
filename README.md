@@ -18,6 +18,23 @@ The repository currently ships with four sample lessons and three sample field
 notes. Every one is marked `sample: true` and labelled in the UI. Replace them
 with reviewed material before presenting the site as course notes.
 
+## Screenshots
+
+Full-page captures of the built static site (`npm run build`), desktop and mobile.
+
+| Lesson pages | Home & field notes |
+| --- | --- |
+| ![Lesson: SELECT & WHERE](screenshots/lesson-select-where-desktop.jpg) | ![Home page](screenshots/home-desktop.jpg) |
+| ![Lessons index](screenshots/lessons-desktop.jpg) | ![Field notes index](screenshots/blog-desktop.jpg) |
+
+![Field-note article: "Why the SQL notes open with a shader"](screenshots/blog-shader-hero-desktop.jpg)
+
+| About & 404 | Mobile |
+| --- | --- |
+| ![About](screenshots/about-desktop.jpg) | ![Home, mobile](screenshots/home-mobile.jpg) |
+
+![404 page](screenshots/not-found-desktop.jpg) ![Lesson, mobile](screenshots/lesson-select-where-mobile.jpg)
+
 ---
 
 ## Quick start
